@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VKIT Campus Navigator</title>
+<meta name="description" content="Find departments, places and walking routes on the Vivekananda Institute of Technology campus.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="splash">
+  <img src="assets/logo.jpg" alt="Vivekananda Institute of Technology logo">
+  <h1>Vivekananda Institute of Technology</h1>
+  <div>Campus Navigator, with Luna to guide you</div>
+  <div class="bar"><i></i></div>
+  <button class="btn" id="enter">Enter campus</button>
+</div>
+
+<div id="app">
+<nav id="nav" aria-label="Screens"></nav>
+<main>
+ <section class="screen on" id="s-home"><div class="pad">
+   <div class="hero">
+     <div class="hero-top"><div><small id="greet">Welcome</small><h2>Where to today?</h2><p>VKIT campus, Gudimavu, Bengaluru</p></div><img src="assets/logo.jpg" alt=""></div>
+     <div class="stats"><div><b id="st-places">0</b><span>places</span></div><div><b id="st-b">0</b><span>buildings</span></div><div><b id="st-near">-</b><span>nearest walk</span></div></div>
+   </div>
+   <input class="search" id="q" placeholder="Search a department, place or facility" aria-label="Search places">
+   <div id="found" class="grid"></div>
+   <h3 class="sec">Quick actions</h3>
+   <div class="actions">
+     <button data-go="map" style="--ac:#c24e05"><span>🧭</span>Navigate</button>
+     <button id="tour" style="--ac:#0d9488"><span>🚶</span>Campus tour</button>
+     <button data-go="luna" style="--ac:#7c3aed"><span>✨</span>Ask Luna</button>
+     <button data-go="photos" style="--ac:#db2777"><span>📷</span>Photos</button>
+     <button data-go="places" style="--ac:#2563eb"><span>🏛️</span>Departments</button>
+     <button id="saved-go" style="--ac:#16a34a"><span>★</span>Saved</button>
+   </div>
+   <h3 class="sec">Explore by category</h3>
+   <div class="cats" id="homecats"></div>
+   <h3 class="sec">Nearest to you</h3>
+   <div class="near" id="near"></div>
+   <h3 class="sec">Saved places</h3>
+   <div class="chips" id="favs"></div>
+ </div></section>
+
+ <section class="screen" id="s-map">
+   <svg id="m2" aria-label="2D campus map"></svg>
+   <canvas id="m3" aria-label="3D campus map"></canvas>
+   <div class="float" id="plan">
+     <select id="from" aria-label="Start"></select><button class="chip" id="swap" aria-label="Swap start and destination">⇅</button>
+     <select id="to" aria-label="Destination"></select><span></span>
+     <div class="row"><button class="btn" id="start">Start navigation</button><button class="btn alt" id="sim">Simulate walk</button></div>
+   </div>
+   <div class="float" id="turn"><div id="arrow">↑</div><div><b id="inst"></b><span id="sub"></span></div></div>
+   <div class="float" id="tools">
+     <button id="t3" title="Switch 2D or 3D">3D</button>
+     <button id="zi" title="Zoom in">+</button><button id="zo" title="Zoom out">−</button>
+     <button id="me" title="Follow my position">◎</button>
+     <button id="mute" title="Voice on or off">🔊</button>
+     <button id="survey" title="Show survey plan">Plan</button>
+   </div>
+   <div class="float" id="catbar" aria-label="Filter by category"></div>
+   <div class="float" id="sheet">
+     <div class="stats"><div><b id="dist">Pick a destination</b> <span id="eta"></span></div>
+       <span><button class="chip" id="lst">Steps</button> <button class="chip" id="stop" hidden>End</button></span></div>
+     <div id="prog"><i></i></div><ol id="steps"></ol><div id="gps">GPS not started. Position shown at the main gate.</div>
+   </div>
+ </section>
+
+ <section class="screen" id="s-places"><div class="pad"><h2>Departments and places</h2>
+   <div class="chips" id="cats" style="margin-top:12px"></div><div class="grid" id="list"></div></div></section>
+
+ <section class="screen" id="s-photos"><div class="pad"><h2>Campus photos</h2>
+   <p style="color:var(--mut)">Taken on campus on 18 December 2026. Tap one to see details and get directions.</p><div class="grid" id="gal"></div></div></section>
+
+ <section class="screen" id="s-luna">
+   <div class="lhead"><div class="orb"></div><div><h3>Luna</h3><small id="lmode">Campus guide</small></div></div>
+   <div id="chat" aria-live="polite"></div>
+   <div class="chips" id="quick"></div>
+   <form id="ask"><button type="button" class="btn alt" id="mic" aria-label="Speak to Luna">🎤</button><input id="say" placeholder="Ask Luna, e.g. take me to the library" aria-label="Message Luna"><button class="btn">Send</button></form>
+ </section>
+
+ <section class="screen" id="s-set"><div class="pad" style="max-width:520px"><h2>Voice and navigation</h2>
+   <label class="f">Voice<select class="s" id="voice"></select></label>
+   <label class="f">Speaking style<select class="s" id="style"><option value="1,1">Clear</option><option value="1.05,1.3">Cheerful</option><option value="0.85,0.9">Calm</option><option value="custom">Custom</option></select></label>
+   <label class="f">Speed<input type="range" id="rate" min="0.6" max="1.5" step="0.05"></label>
+   <label class="f">Pitch<input type="range" id="pitch" min="0.5" max="1.8" step="0.05"></label>
+   <label class="f">Volume<input type="range" id="vol" min="0" max="1" step="0.05"></label>
+   <button class="btn" id="test">Test voice</button>
+   <h3 style="margin-top:26px">Fix my GPS position</h3>
+   <p style="color:var(--mut)">If your dot is off, start GPS, choose where you are standing, then save the correction.</p>
+   <select class="s" id="calat" aria-label="Where you are standing"></select> <button class="btn alt" id="cal">Save correction</button> <button class="btn alt" id="calx">Reset</button>
+ </div></section>
+</main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
