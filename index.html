@@ -6,14 +6,132 @@
 <title>VKIT Campus Navigator</title>
 <meta name="description" content="Find departments, places and walking routes on the Vivekananda Institute of Technology campus.">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/theme.css">
+<style>
+/* Intro screen */
+#splash.intro{background:linear-gradient(160deg,#fff 0%,#fff0e4 55%,#ffd9b8 100%);justify-content:space-between;padding:max(28px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-left,0px)) max(28px,env(safe-area-inset-bottom,0px));gap:20px}
+#splash.intro .intro-top{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:520px}
+#splash.intro img{width:min(150px,40vw)}
+#splash.intro .eyebrow{margin:0;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#c24e05;font-weight:700}
+#splash.intro h1{margin:0;color:#8f3600}
+#splash.intro .lead{margin:0;color:#5b3a24;font-size:15px;line-height:1.5;max-width:40ch}
+#splash.intro .perks{list-style:none;margin:0;padding:0;display:grid;gap:10px;width:100%;max-width:460px}
+#splash.intro .perks li{background:#fff;border:1px solid #f1d3b8;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;text-align:left;box-shadow:0 6px 18px #c24e0514}
+#splash.intro .perks b{color:#8f3600;font-size:15px}
+#splash.intro .perks span{color:#6b4a33;font-size:13px;margin-top:2px}
+#splash.intro #enter{min-width:220px;padding:14px 28px;font-size:16px;box-shadow:0 10px 24px #c24e0555}
+@media (prefers-reduced-motion:no-preference){#splash.intro #enter{animation:pulseBtn 2.4s ease-in-out infinite}}
+@keyframes pulseBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+/* Intro animation: campus route and navigator */
+#splash.intro .scene{width:min(340px,88vw)}
+#splash.intro .scene svg{width:100%;height:auto;overflow:visible;display:block}
+#splash.intro .ground{fill:#fff7f0;stroke:#f1d3b8;stroke-width:1.5}
+#splash.intro .bld{fill:#f2c9a8;stroke:#c24e05;stroke-width:1.5}
+#splash.intro .route{fill:none;stroke:#c24e05;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+#splash.intro .me{fill:#c24e05;stroke:#fff;stroke-width:2.5}
+#splash.intro .pulse{fill:#c24e0555}
+#splash.intro .gate{fill:#8f3600;stroke:#fff;stroke-width:2}
+@media (prefers-reduced-motion:no-preference){
+  #splash.intro .route{stroke-dasharray:1;stroke-dashoffset:1;animation:drawRoute 1.8s .3s ease forwards}
+  #splash.intro .gate{opacity:0;animation:gateIn .5s 3.9s ease forwards}
+}
+@keyframes drawRoute{to{stroke-dashoffset:0}}
+@keyframes gateIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+/* Professional intro layout (final) */
+#splash.intro{background:radial-gradient(circle at 12% 8%,color-mix(in srgb,var(--o) 16%,transparent),transparent 55%),radial-gradient(circle at 92% 95%,color-mix(in srgb,var(--od) 14%,transparent),transparent 50%),var(--w);justify-content:center;gap:28px;padding:max(32px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-left,0px)) max(28px,env(safe-area-inset-bottom,0px))}
+#splash.intro .scene{width:min(360px,92vw)}
+#splash.intro .intro-top{gap:12px;max-width:440px}
+#splash.intro .intro-top img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:20px;padding:8px;border:1px solid var(--line);box-shadow:0 10px 30px -12px color-mix(in srgb,var(--od) 45%,transparent)}
+#splash.intro .eyebrow{font:700 11px var(--tx);letter-spacing:.22em}
+#splash.intro h1{font-family:var(--hd);font-size:clamp(24px,6vw,30px);font-weight:700;line-height:1.2;color:var(--ink);text-wrap:balance;max-width:20ch}
+#splash.intro .lead{font-size:15px;line-height:1.6;color:var(--mut);max-width:38ch}
+#splash.intro .perks{display:flex;flex-direction:column;gap:10px;max-width:420px}
+#splash.intro .perks li{position:relative;display:block;padding:14px 16px 14px 64px;text-align:left;border-radius:16px;background:color-mix(in srgb,var(--w) 82%,transparent);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 2px #2a1c1210,0 10px 24px -14px color-mix(in srgb,var(--od) 40%,transparent)}
+#splash.intro .perks li::before{content:"";position:absolute;left:16px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:10px;background:radial-gradient(circle,var(--o) 0 4px,transparent 5px),color-mix(in srgb,var(--o) 14%,transparent)}
+#splash.intro .perks b,#splash.intro .perks span{display:block}
+#splash.intro .perks b{font-size:15px;color:var(--od)}
+#splash.intro .perks span{font-size:13px;color:var(--mut);margin-top:2px}
+#splash.intro #enter{width:100%;max-width:320px;height:52px;min-width:0;padding:0 24px;border-radius:14px;font-size:16px;letter-spacing:.02em}
+#splash.intro .foot{margin:0;font-size:12px;color:var(--mut);letter-spacing:.02em}
+.skip-splash #splash{display:none!important}
+/* Luna mascot: floats on every screen and opens the Luna chat */
+#luna-mini{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:45;width:64px;height:64px;padding:0;border:0;background:none;cursor:pointer;animation:lunaFloat 3.2s ease-in-out infinite;filter:drop-shadow(0 12px 16px rgba(237,121,47,.45));text-decoration:none;display:block}
+#luna-mini svg{display:block;width:64px;height:64px;transition:transform .2s ease}
+#luna-mini:hover svg,#luna-mini:focus-visible svg{transform:scale(1.08)}
+#luna-mini:focus-visible{outline:3px solid #ED792F;outline-offset:4px;border-radius:50%}
+#luna-mini .luna-eyes{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+#luna-mini .luna-tip{animation:tipGlow 1.6s ease-in-out infinite}
+#luna-mini .luna-bubble{position:absolute;right:72px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:6px 12px;border-radius:999px;background:var(--w);border:1px solid var(--line);color:var(--ink);font:600 12px Inter,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s ease}
+#luna-mini:hover .luna-bubble,#luna-mini:focus-visible .luna-bubble{opacity:1}
+@keyframes lunaFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes tipGlow{0%,100%{opacity:.6}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#luna-mini,#luna-mini .luna-eyes,#luna-mini .luna-tip{animation:none}}
+</style>
+<script>
+(function(){
+  /* Refresh (or opening index.html directly) shows the intro again.
+     Enter Campus on the intro opens index.html#go, which goes straight into the app. */
+  var n=performance.getEntriesByType('navigation')[0];
+  var reloaded=!!(n&&n.type==='reload');
+  if(reloaded||location.hash!=='#go'){location.replace('intro.html')}
+  else{document.documentElement.classList.add('skip-splash')}
+})();
+</script>
 </head>
 <body>
-<div id="splash">
-  <img src="assets/logo.jpg" alt="Vivekananda Institute of Technology logo">
-  <h1>Vivekananda Institute of Technology</h1>
-  <div>Campus Navigator, with Luna to guide you</div>
-  <div class="bar"><i></i></div>
+<button id="night" type="button" aria-pressed="false">Night mode</button>
+<button id="luna-mini" data-go="luna" type="button" aria-label="Ask Luna, your campus guide" title="Ask Luna">
+  <svg viewBox="0 0 80 80" aria-hidden="true">
+    <defs><radialGradient id="lunaG" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFC08A"/><stop offset="1" stop-color="#ED792F"/></radialGradient></defs>
+    <line x1="40" y1="16" x2="40" y2="7" stroke="#B9531A" stroke-width="3" stroke-linecap="round"/>
+    <circle class="luna-tip" cx="40" cy="5" r="4" fill="#fff" stroke="#ED792F" stroke-width="2"/>
+    <circle cx="40" cy="46" r="28" fill="url(#lunaG)"/>
+    <ellipse cx="40" cy="41" rx="20" ry="15" fill="#fff"/>
+    <g class="luna-eyes"><circle cx="32" cy="40" r="4" fill="#1E293B"/><circle cx="48" cy="40" r="4" fill="#1E293B"/></g>
+    <path d="M34 49 Q40 54 46 49" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="25" cy="50" r="3" fill="#FFB27A" opacity=".85"/><circle cx="55" cy="50" r="3" fill="#FFB27A" opacity=".85"/>
+  </svg>
+  <span class="luna-bubble">Ask Luna</span>
+</button>
+<div id="splash" class="intro">
+  <div class="scene" aria-hidden="true">
+    <svg viewBox="0 0 320 170">
+      <rect class="ground" x="6" y="6" width="308" height="158" rx="18"/>
+      <rect class="bld" x="40" y="40" width="58" height="34" rx="5"/>
+      <rect class="bld" x="122" y="26" width="66" height="30" rx="5"/>
+      <rect class="bld" x="222" y="44" width="58" height="36" rx="5"/>
+      <rect class="bld" x="62" y="112" width="70" height="28" rx="5"/>
+      <rect class="bld" x="190" y="112" width="84" height="26" rx="5"/>
+      <path id="route" class="route" pathLength="1" d="M24 152 C 80 152, 92 96, 150 96 S 230 150, 296 118"/>
+      <circle class="gate" cx="296" cy="118" r="7"/>
+      <g class="nav-dot">
+        <circle class="pulse" r="10">
+          <animate attributeName="r" values="6;14;6" dur="1.6s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values=".7;0;.7" dur="1.6s" repeatCount="indefinite"/>
+        </circle>
+        <circle class="me" r="6"/>
+        <animateMotion dur="3.6s" begin="0.3s" repeatCount="1" fill="freeze" rotate="auto">
+          <mpath href="#route"/>
+        </animateMotion>
+      </g>
+    </svg>
+  </div>
+  <div class="intro-top">
+    <img src="assets/logo.jpg" alt="Vivekananda Institute of Technology logo">
+    <p class="eyebrow">Welcome to</p>
+    <h1>Vivekananda Institute of Technology</h1>
+    <p class="lead">Find any department, office or facility on campus, with step-by-step guidance from Luna.</p>
+  </div>
+  <ul class="perks">
+    <li><b>Find places</b><span>Search departments, labs, the canteen and more</span></li>
+    <li><b>Walking route</b><span>Follow the path on the 2D map or in 3D</span></li>
+    <li><b>Ask Luna</b><span>Get directions in plain words</span></li>
+  </ul>
   <button class="btn" id="enter">Enter campus</button>
+  <p class="foot">Vivekananda Institute of Technology · Campus Navigator</p>
 </div>
 
 <div id="app">
@@ -97,8 +215,36 @@
 <div id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/maps.js"></script>
+<script>
+/* Night mode toggle: remembers the choice on this device */
+(function(){
+  var root=document.documentElement, btn=document.getElementById('night');
+  function saved(){try{return localStorage.getItem('vkit-theme')}catch(e){return null}}
+  function save(v){try{localStorage.setItem('vkit-theme',v)}catch(e){}}
+  function isDark(){
+    if(root.dataset.theme) return root.dataset.theme==='dark';
+    return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function label(){
+    if(!btn) return;
+    btn.textContent = isDark() ? 'Day mode' : 'Night mode';
+    btn.setAttribute('aria-pressed', isDark() ? 'true' : 'false');
+  }
+  var s=saved();
+  if(s) root.dataset.theme=s;
+  label();
+  if(btn) btn.onclick=function(){
+    var next=isDark()?'light':'dark';
+    root.dataset.theme=next;
+    save(next);
+    label();
+    window.dispatchEvent(new Event('themechange'));
+  };
+})();
+</script>
 </body>
 </html>

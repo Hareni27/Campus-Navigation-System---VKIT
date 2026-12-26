@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VKIT Campus Navigator</title>
+<meta name="description" content="Intro for the Vivekananda Institute of Technology campus navigator, powered by Luna.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: {
+    colors: { brand: { DEFAULT: '#ED792F', deep: '#B9531A' }, paper: '#FFFBF8', night: '#0E1015', glass: '#171A21' },
+    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'] }
+  } }
+};
+</script>
+<style>
+:root{--road:#E2E8F0;--ink:#1E293B;--mut:#64748B;--glass:rgba(255,255,255,.72);--glass-b:rgba(237,121,47,.25);--grid:rgba(237,121,47,.10)}
+html.dark{--ink:#F1F5F9;--mut:#94A3B8;--glass:rgba(23,26,33,.78);--glass-b:rgba(237,121,47,.35);--road:#262B36;--grid:rgba(237,121,47,.07)}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow:hidden;background:radial-gradient(900px 520px at 50% -8%,rgba(237,121,47,.16),transparent 62%),#FFFBF8;transition:background-color .6s}
+html.dark body{background:radial-gradient(900px 520px at 50% -8%,rgba(237,121,47,.10),transparent 62%),#0E1015}
+
+/* Blueprint grid */
+.bg-grid{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at center,#000 40%,transparent 85%);mask-image:radial-gradient(ellipse at center,#000 40%,transparent 85%)}
+
+/* Top bar */
+.pill{position:fixed;top:max(16px,env(safe-area-inset-top,0px));z-index:70;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;font:600 13px Inter,sans-serif;color:var(--ink);background:var(--glass);border:1px solid var(--glass-b);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px -12px rgba(237,121,47,.5);cursor:pointer;transition:transform .2s ease}
+.pill:hover{transform:translateY(-1px)}
+.pill:focus-visible{outline:3px solid #ED792F;outline-offset:2px}
+#replay{left:max(16px,env(safe-area-inset-left,0px))}
+#night{right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Stage container */
+#intro{position:fixed;inset:0;z-index:10;overflow:hidden}
+#nav-scene{position:absolute;inset:0;transition:opacity .6s ease,transform .6s ease}
+#intro.s2 #nav-scene,#intro.s3 #nav-scene{opacity:0;transform:scale(1.04);pointer-events:none}
+
+/* Stage 1: navigator */
+#nav{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;transition:left .55s cubic-bezier(.6,0,.3,1),top .55s cubic-bezier(.6,0,.3,1),transform .45s ease;filter:drop-shadow(0 10px 14px rgba(237,121,47,.45));left:-6%;top:80%}
+.trail{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#ED792F;animation:fadeTrail 1.2s ease forwards;pointer-events:none}
+@keyframes fadeTrail{to{opacity:0;transform:scale(.3)}}
+.ping{position:absolute;transform:translate(-50%,-150%);white-space:nowrap;padding:6px 12px;border-radius:999px;font:600 12px Inter,sans-serif;color:var(--ink);background:var(--glass);border:1px solid var(--glass-b);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:pingIn 1.4s ease forwards;pointer-events:none}
+@keyframes pingIn{0%{opacity:0;transform:translate(-50%,-120%)}15%{opacity:1;transform:translate(-50%,-150%)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-190%)}}
+.loader{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);width:min(320px,80vw);transition:opacity .4s ease}
+#intro.s2 .loader{opacity:0}
+.loader-track{height:6px;border-radius:99px;background:var(--road);overflow:hidden}
+.loader-bar{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#F9A56B,#ED792F,#B9531A);transition:width .55s cubic-bezier(.6,0,.3,1)}
+.loader-text{margin-top:10px;text-align:center;font:600 13px Inter,sans-serif;color:var(--mut);letter-spacing:.02em}
+
+/* Stage 2: shockwave and logo */
+.ring{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2px solid #ED792F;opacity:0;pointer-events:none}
+#intro.s2 .ring{animation:shock 1.1s ease-out forwards}
+@keyframes shock{0%{transform:scale(.2);opacity:.9}100%{transform:scale(9);opacity:0}}
+#hero{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+#intro.s3 #hero{transform:translateY(-6vh)}
+.crest{width:104px;height:104px;border-radius:30px;display:grid;place-items:center;background:var(--glass);border:1px solid var(--glass-b);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 24px 48px -20px rgba(237,121,47,.6);opacity:0;transform:scale(0)}
+#intro.s2 .crest,#intro.s3 .crest{animation:springPop .9s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes springPop{0%{transform:scale(0);opacity:0}60%{opacity:1}100%{transform:scale(1);opacity:1}}
+.rise{opacity:0;transform:translateY(16px)}
+#intro.s2 .rise,#intro.s3 .rise{animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.eyebrow{margin:22px 0 0;font:700 12px Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#ED792F}
+.headline{margin:10px 0 0;font:800 clamp(28px,6.2vw,46px)/1.12 'Plus Jakarta Sans',Inter,sans-serif;color:var(--ink);max-width:18ch;text-wrap:balance}
+.sub{margin:14px 0 0;font:500 15px/1.5 Inter,sans-serif;color:var(--mut)}
+
+/* Stage 3: Enter Campus */
+.cta{margin-top:34px;opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+#intro.s3 .cta{opacity:1;transform:none;pointer-events:auto}
+.enter{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;padding:16px 36px;border:0;border-radius:16px;font:700 16px 'Plus Jakarta Sans',Inter,sans-serif;color:#fff;text-decoration:none;background:linear-gradient(135deg,#F9A56B 0%,#ED792F 45%,#B9531A 100%);box-shadow:0 16px 34px -12px rgba(237,121,47,.75);cursor:pointer;animation:breathe 2.6s ease-in-out infinite}
+.enter::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:shimmer 2.8s ease-in-out infinite}
+.enter:focus-visible{outline:3px solid #ED792F;outline-offset:3px}
+@keyframes shimmer{0%,40%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+.badge{padding:7px 14px;border-radius:999px;font:600 12px Inter,sans-serif;color:var(--ink);background:var(--glass);border:1px solid var(--glass-b);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+
+/* Luna mascot: opens the app's Luna chat */
+#luna-mini{position:fixed;right:16px;bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:45;width:64px;height:64px;display:block;padding:0;border:0;background:none;cursor:pointer;animation:lunaFloat 3.2s ease-in-out infinite;filter:drop-shadow(0 12px 16px rgba(237,121,47,.45));text-decoration:none}
+#luna-mini svg{display:block;width:64px;height:64px;transition:transform .2s ease}
+#luna-mini:hover svg,#luna-mini:focus-visible svg{transform:scale(1.08)}
+#luna-mini:focus-visible{outline:3px solid #ED792F;outline-offset:4px;border-radius:50%}
+#luna-mini .luna-eyes{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+#luna-mini .luna-tip{animation:tipGlow 1.6s ease-in-out infinite}
+#luna-mini .luna-bubble{position:absolute;right:72px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:6px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-b);color:var(--ink);font:600 12px Inter,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s ease}
+#luna-mini:hover .luna-bubble,#luna-mini:focus-visible .luna-bubble{opacity:1}
+@keyframes lunaFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes tipGlow{0%,100%{opacity:.6}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#luna-mini,#luna-mini .luna-eyes,#luna-mini .luna-tip{animation:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<button id="night" class="pill" type="button">Night mode</button>
+<a id="luna-mini" href="index.html#go" aria-label="Ask Luna, your campus guide" title="Ask Luna">
+  <svg viewBox="0 0 80 80" aria-hidden="true">
+    <defs><radialGradient id="lunaG" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFC08A"/><stop offset="1" stop-color="#ED792F"/></radialGradient></defs>
+    <line x1="40" y1="16" x2="40" y2="7" stroke="#B9531A" stroke-width="3" stroke-linecap="round"/>
+    <circle class="luna-tip" cx="40" cy="5" r="4" fill="#fff" stroke="#ED792F" stroke-width="2"/>
+    <circle cx="40" cy="46" r="28" fill="url(#lunaG)"/>
+    <ellipse cx="40" cy="41" rx="20" ry="15" fill="#fff"/>
+    <g class="luna-eyes"><circle cx="32" cy="40" r="4" fill="#1E293B"/><circle cx="48" cy="40" r="4" fill="#1E293B"/></g>
+    <path d="M34 49 Q40 54 46 49" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="25" cy="50" r="3" fill="#FFB27A" opacity=".85"/><circle cx="55" cy="50" r="3" fill="#FFB27A" opacity=".85"/>
+  </svg>
+  <span class="luna-bubble">Ask Luna</span>
+</a>
+
+<main id="intro" class="stage">
+  <div id="nav-scene" aria-hidden="true">
+    <div id="nav">
+      <svg viewBox="0 0 48 48" width="56" height="56">
+        <defs>
+          <linearGradient id="ng" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#FFB27A"/>
+            <stop offset="1" stop-color="#B9531A"/>
+          </linearGradient>
+        </defs>
+        <path d="M24 3 L42 43 L24 34 L6 43 Z" fill="url(#ng)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="loader">
+      <div class="loader-track"><div class="loader-bar" id="bar"></div></div>
+      <div class="loader-text" id="status">Initialising…</div>
+    </div>
+  </div>
+
+  <div class="ring"></div>
+
+  <section id="hero">
+    <div class="crest">
+      <img src="assets/logo.jpg" alt="Vivekananda Institute of Technology logo" style="width:80px;height:80px;object-fit:contain;border-radius:18px;background:#fff">
+    </div>
+    <p class="eyebrow rise" style="animation-delay:.1s">Welcome to</p>
+    <h1 class="headline rise" style="animation-delay:.25s">Vivekananda Institute of Technology</h1>
+    <p class="sub rise" style="animation-delay:.4s">Campus GPS Navigator • Powered by Luna</p>
+
+    <div class="cta">
+      <a class="enter" id="enter" href="index.html#go">Enter Campus</a>
+      <div class="badges">
+        <span class="badge">2D &amp; 3D Maps</span>
+        <span class="badge">Live Walking Routes</span>
+        <span class="badge">Ask Luna AI</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var nav = document.getElementById('nav');
+  var stage = document.getElementById('nav-scene');
+  var intro = document.getElementById('intro');
+  var bar = document.getElementById('bar');
+  var status = document.getElementById('status');
+  var nightBtn = document.getElementById('night');
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Night mode: same setting key as the app (index.html), so the choice carries over */
+  function applyTheme(dark) {
+    root.classList.toggle('dark', dark);
+    root.dataset.theme = dark ? 'dark' : 'light';
+    nightBtn.textContent = dark ? 'Day mode' : 'Night mode';
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('vkit-theme'); } catch (e) {}
+  applyTheme(saved === 'dark');
+  nightBtn.addEventListener('click', function () {
+    var dark = !root.classList.contains('dark');
+    applyTheme(dark);
+    try { localStorage.setItem('vkit-theme', dark ? 'dark' : 'light'); } catch (e) {}
+  });
+
+  /* Stage 1 waypoints (percent of the screen) and their labels */
+  var WP = [
+    { x: 12, y: 70, t: 'Scanning Main Gate…' },
+    { x: 30, y: 30, t: 'Locating ISE Block…' },
+    { x: 50, y: 62, t: 'Checking Central Library…' },
+    { x: 70, y: 26, t: 'Calibrating GPS…' },
+    { x: 88, y: 58, t: 'Target Locked!' }
+  ];
+  var START = { x: -6, y: 80 };
+  var timers = [];
+  function at(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function setStage(n) {
+    intro.classList.toggle('s2', n >= 2);
+    intro.classList.toggle('s3', n >= 3);
+  }
+
+  function addTrail(a, b) {
+    for (var k = 1; k <= 6; k++) {
+      var t = k / 7;
+      var d = document.createElement('div');
+      d.className = 'trail';
+      d.style.left = (a.x + (b.x - a.x) * t) + '%';
+      d.style.top = (a.y + (b.y - a.y) * t) + '%';
+      stage.appendChild(d);
+      setTimeout(function (el) { return function () { el.remove(); }; }(d), 1300);
+    }
+  }
+
+  function addPing(text, p) {
+    var d = document.createElement('div');
+    d.className = 'ping';
+    d.textContent = text;
+    d.style.left = p.x + '%';
+    d.style.top = p.y + '%';
+    stage.appendChild(d);
+    setTimeout(function () { d.remove(); }, 1500);
+  }
+
+  function step(i) {
+    var idx = clamp(i, 0, WP.length - 1);
+    var cur = WP[idx];
+    var prev = idx === 0 ? START : WP[idx - 1];
+    var r = stage.getBoundingClientRect();
+    var dx = (cur.x - prev.x) / 100 * r.width;
+    var dy = (cur.y - prev.y) / 100 * r.height;
+    var angle = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+    nav.style.transform = 'rotate(' + angle + 'deg)';
+    nav.style.left = cur.x + '%';
+    nav.style.top = cur.y + '%';
+    addTrail(prev, cur);
+    addPing(cur.t, { x: cur.x, y: cur.y - 6 });
+    status.textContent = cur.t;
+    bar.style.width = clamp(((idx + 1) / WP.length) * 100, 0, 100) + '%';
+  }
+
+  function resetStage() {
+    intro.className = 'stage';
+    document.querySelectorAll('.trail,.ping').forEach(function (el) { el.remove(); });
+    nav.style.transition = 'none';
+    nav.style.left = START.x + '%';
+    nav.style.top = START.y + '%';
+    nav.style.transform = 'rotate(90deg)';
+    void nav.offsetWidth;
+    nav.style.transition = '';
+    bar.style.width = '0%';
+    status.textContent = 'Initialising…';
+  }
+
+  function runIntro() {
+    clearTimers();
+    resetStage();
+    if (reduce) { setStage(3); return; }
+    WP.forEach(function (w, i) { at(function () { step(i); }, 200 + i * 560); });
+    at(function () { setStage(2); }, 2800);
+    at(function () { setStage(3); }, 4100);
+  }
+
+  runIntro();
+})();
+</script>
+</body>
+</html>

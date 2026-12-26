@@ -1,0 +1,76 @@
+/* ---------- Night mode ---------- */
+:root[data-theme="dark"]{
+  --w:#17110d;
+  --ol:#2a1a10;
+  --ink:#f6e9df;
+  --mut:#bfa898;
+  --line:#3b2a1f;
+  --o:#e8702a;
+  --od:#c24e05;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --w:#17110d;
+    --ol:#2a1a10;
+    --ink:#f6e9df;
+    --mut:#bfa898;
+    --line:#3b2a1f;
+    --o:#e8702a;
+    --od:#c24e05;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"] body{background:var(--w);color:var(--ink)}
+:root[data-theme="dark"] #s-map{background:#1d1510}
+:root[data-theme="dark"] .lbl{stroke:#17110d}
+:root[data-theme="dark"] #splash.intro{background:linear-gradient(160deg,#17110d 0%,#2a1a10 60%,#3d2414 100%)}
+:root[data-theme="dark"] #splash.intro .lead{color:var(--mut)}
+:root[data-theme="dark"] #splash.intro .eyebrow{color:#ffb27a}
+:root[data-theme="dark"] #splash.intro h1{color:#ffb27a}
+:root[data-theme="dark"] #splash.intro .perks li{background:#221710;border-color:#4a3122}
+:root[data-theme="dark"] #splash.intro .perks b{color:#ffb27a}
+:root[data-theme="dark"] #splash.intro .perks span{color:var(--mut)}
+
+:root[data-theme="dark"] #splash.intro .ground{fill:#241810;stroke:#4a3122}
+:root[data-theme="dark"] #splash.intro .bld{fill:#4a2e1c;stroke:#e8702a}
+:root[data-theme="dark"] #splash.intro .gate{fill:#ffb27a;stroke:#17110d}
+
+/* Night mode button */
+#night{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:12px;z-index:65;border:0;border-radius:999px;padding:8px 14px;background:var(--od);color:#fff;font:600 12px var(--tx);box-shadow:0 6px 16px -6px #0006;cursor:pointer}
+#night:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+
+/* ---------- Double shadow depth ---------- */
+.grid .card,
+#splash.intro .perks li{
+  box-shadow:0 1px 2px #2a1c1214,0 10px 24px -12px #c24e0566;
+}
+.grid .card{transition:transform .2s ease,box-shadow .2s ease}
+.grid .card:hover{transform:translateY(-3px);box-shadow:0 2px 4px #2a1c1218,0 18px 32px -14px #c24e0380}
+.btn{box-shadow:0 2px 4px #8f360033,0 8px 18px -8px #c24e05aa;transition:transform .12s ease,box-shadow .2s ease}
+.btn:hover{box-shadow:0 3px 6px #8f360040,0 12px 22px -8px #c24e05cc}
+.btn:active{transform:scale(.97)}
+.hero{box-shadow:0 2px 4px #8f360033,0 16px 30px -14px #c24e05b3}
+
+/* ---------- Animations ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .hero{background-image:linear-gradient(120deg,#c24e05,#8f3600,#e8702a);background-size:200% 200%;animation:heroShift 9s ease-in-out infinite}
+  #splash.intro .perks li{animation:rise .6s both}
+  #splash.intro .perks li:nth-child(2){animation-delay:.12s}
+  #splash.intro .perks li:nth-child(3){animation-delay:.24s}
+  #splash.intro .eyebrow{animation:fadeIn .8s .1s both}
+  .grid .card{animation:rise .5s both}
+  .grid .card:nth-child(2){animation-delay:.05s}
+  .grid .card:nth-child(3){animation-delay:.1s}
+  .grid .card:nth-child(4){animation-delay:.15s}
+  .grid .card:nth-child(5){animation-delay:.2s}
+  .grid .card:nth-child(6){animation-delay:.25s}
+  .chip,.actions button{transition:transform .15s ease,background .2s ease}
+  .chip:active,.actions button:active{transform:scale(.95)}
+}
+@keyframes heroShift{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
