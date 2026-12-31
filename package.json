@@ -1,0 +1,12 @@
+{
+  "name": "vkit-campus-navigator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vivekananda Institute of Technology Campus GPS Navigator & Luna AI Guide",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node --dns-result-order=ipv4first --env-file=.env server.mjs",
+    "test:luna": "node --env-file=.env test-luna.mjs"
+  }
+}

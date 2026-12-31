@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VKIT Campus QR Code Generator</title>
+<style>
+  :root { --o: #c24e05; --od: #8f3600; --ink: #1f2937; --mut: #6b7280; --line: #e5e7eb; --bg: #f3f4f6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--ink); padding: 24px 16px; }
+  .wrap { max-width: 900px; margin: auto; display: grid; gap: 20px; grid-template-columns: 1fr; }
+  @media (min-width: 780px) { .wrap { grid-template-columns: 1fr 380px; align-items: start; } }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; box-shadow: 0 8px 24px rgba(17,24,39,.06); }
+  h1 { margin: 0 0 6px; font-size: 22px; }
+  p.sub { margin: 0 0 18px; color: var(--mut); font-size: 14px; line-height: 1.5; }
+  label { display: grid; gap: 6px; margin-bottom: 14px; font-weight: 600; font-size: 13px; }
+  input, select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; background: #fff; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .btn { border: 0; border-radius: 11px; padding: 11px 16px; font: 600 14px inherit; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn.pri { background: var(--o); color: #fff; }
+  .btn.sec { background: #f3f4f6; color: var(--ink); border: 1px solid var(--line); }
+  .urlbox { margin-top: 12px; padding: 10px 12px; background: #f9fafb; border: 1px solid var(--line); border-radius: 10px; font: 12px/1.4 ui-monospace, monospace; word-break: break-all; color: #374151; }
+  .poster { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .poster img.logo { width: 58px; height: 58px; object-fit: contain; border-radius: 14px; border: 1px solid var(--line); padding: 4px; background: #fff; }
+  .poster h2 { margin: 0; font-size: 18px; color: var(--ink); }
+  .poster .place-tag { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #fff4eb; color: var(--od); font-weight: 700; font-size: 12px; border: 1px solid #f7d5bd; }
+  .poster canvas { width: 260px; height: 260px; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .poster .hint { font-size: 13px; color: var(--mut); max-width: 28ch; margin: 0; }
+  .note { margin-top: 12px; font-size: 12px; color: var(--mut); line-height: 1.5; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .controls { display: none !important; }
+    .wrap { display: block; max-width: 440px; }
+    .card { border: 2px solid #1f2937; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card controls">
+    <h1>VKIT Visitor QR Generator</h1>
+    <p class="sub">Generate scannable QR codes to place at campus entrances and blocks. Visitors scan to launch the campus navigator with their starting point pre-set.</p>
+
+    <label>Website Base URL (use your HTTPS Netlify URL for public visitors)
+      <input id="base" type="url" placeholder="https://your-site.netlify.app">
+    </label>
+    <div class="row" style="margin-top:-6px;margin-bottom:14px">
+      <button type="button" class="btn sec" id="useCur">Use current site URL</button>
+      <button type="button" class="btn sec" id="useLan" hidden>Use local Wi-Fi IP</button>
+    </div>
+
+    <label>QR Sign Placed At (Starting Location)
+      <select id="at">
+        <option value="gate">Main Gate (Campus Entrance)</option>
+        <option value="admin">Admin Block</option>
+        <option value="placement">Career Counselling &amp; Placement Cell</option>
+        <option value="library">Library &amp; Information Centre</option>
+        <option value="cse">CSE Department</option>
+        <option value="ise">ISE Department</option>
+        <option value="ece">EC Department</option>
+        <option value="mech">Mechanical Department</option>
+        <option value="civil">Civil Department</option>
+        <option value="workshop">Workshop</option>
+        <option value="lab">Laboratory</option>
+        <option value="canteen">Canteen</option>
+        <option value="seminar">Seminar Hall</option>
+        <option value="puc">PU Building</option>
+        <option value="sports">Sports Complex &amp; Gym</option>
+        <option value="ground">Playground</option>
+        <option value="parking">Parking Lot</option>
+        <option value="hostel">Boys Hostel</option>
+        <option value="estate">Estate Office</option>
+      </select>
+    </label>
+
+    <label>Optional Auto-Destination
+      <select id="to">
+        <option value="">Let visitor choose destination</option>
+        <option value="admin">Admin Block</option>
+        <option value="placement">Career Counselling &amp; Placement Cell</option>
+        <option value="library">Library &amp; Information Centre</option>
+        <option value="cse">CSE Department</option>
+        <option value="ise">ISE Department</option>
+        <option value="ece">EC Department</option>
+        <option value="mech">Mechanical Department</option>
+        <option value="civil">Civil Department</option>
+        <option value="canteen">Canteen</option>
+        <option value="seminar">Seminar Hall</option>
+        <option value="hostel">Boys Hostel</option>
+      </select>
+    </label>
+
+    <div class="urlbox" id="targetUrl"></div>
+
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="btn pri" id="dl">Download QR PNG</button>
+      <button type="button" class="btn sec" onclick="window.print()">Print Standee</button>
+      <a class="btn sec" id="testLink" href="intro.html">Test Link</a>
+      <a class="btn sec" href="index.html#go">Back to Map</a>
+    </div>
+
+    <p class="note">
+      <strong>Note for live mobile GPS:</strong> Phone browsers require an <strong>HTTPS</strong> website (such as your Netlify deploy URL) to allow live GPS tracking. Over local Wi-Fi HTTP, scanning still opens the app with the exact <code>?at=</code> location pre-selected and supports Simulate Walk, 2D/3D/Satellite maps, and Luna AI.
+    </p>
+  </div>
+
+  <div class="card poster" id="poster">
+    <img class="logo" src="assets/logo.jpg" alt="VKIT Logo">
+    <h2>Vivekananda Institute of Technology</h2>
+    <span class="place-tag" id="badge">Placed at: Main Gate</span>
+    <canvas id="qr" width="320" height="320" aria-label="Campus Navigator QR Code"></canvas>
+    <p class="hint">Scan with your phone camera for 2D &amp; 3D walking directions and Luna AI campus guide.</p>
+  </div>
+</div>
+
+<script>
+// Minimal standards-compliant ISO/IEC 18004 QR encoder (Byte mode, ECC Level M, Versions 1..10)
+(function () {
+  var EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  for (var i = 0, x = 1; i < 255; i++) {
+    EXP[i] = EXP[i + 255] = x;
+    LOG[x] = i;
+    x = (x << 1) ^ (x & 128 ? 0x11d : 0);
+  }
+  function gfMul(a, b) { return a && b ? EXP[LOG[a] + LOG[b]] : 0; }
+  function rsGen(deg) {
+    var p = [1];
+    for (var i = 0; i < deg; i++) {
+      var q = [1, EXP[i]], r = new Array(p.length + 1).fill(0);
+      for (var j = 0; j < p.length; j++) { r[j] ^= p[j]; r[j + 1] ^= gfMul(p[j], q[1]); }
+      p = r;
+    }
+    return p;
+  }
+  function rsRem(data, ecLen) {
+    var gen = rsGen(ecLen), buf = data.slice().concat(new Array(ecLen).fill(0));
+    for (var i = 0; i < data.length; i++) {
+      var c = buf[i];
+      if (c) for (var j = 0; j < gen.length; j++) buf[i + j] ^= gfMul(gen[j], c);
+    }
+    return buf.slice(data.length);
+  }
+
+  // Version 1..10 Level M tables: [totalDataBytes, ecBytesPerBlock, g1Blocks, g1DataBytes, g2Blocks, g2DataBytes]
+  var VER = [
+    null,
+    [16, 10, 1, 16, 0, 0],
+    [28, 16, 1, 28, 0, 0],
+    [44, 26, 1, 44, 0, 0],
+    [64, 18, 2, 32, 0, 0],
+    [86, 24, 2, 43, 0, 0],
+    [108, 16, 4, 27, 0, 0],
+    [124, 18, 4, 31, 0, 0],
+    [154, 22, 2, 38, 2, 39],
+    [182, 22, 3, 36, 2, 37],
+    [216, 26, 4, 43, 1, 44]
+  ];
+  var ALIGN = [
+    [], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+    [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]
+  ];
+
+  function encodeQR(text) {
+    var bytes = new TextEncoder().encode(text);
+    var v = 1;
+    while (v <= 10 && VER[v][0] < Math.ceil((4 + (v >= 10 ? 16 : 8) + bytes.length * 8) / 8)) v++;
+    if (v > 10) throw new Error('URL too long');
+    var info = VER[v], size = v * 4 + 17;
+
+    var bits = [];
+    function pushBits(val, len) { for (var b = len - 1; b >= 0; b--) bits.push((val >> b) & 1); }
+    pushBits(4, 4); // Byte mode
+    pushBits(bytes.length, v >= 10 ? 16 : 8);
+    for (var i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+    var capBits = info[0] * 8;
+    for (var k = 0; k < 4 && bits.length < capBits; k++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    var pad = [0xec, 0x11], pi = 0;
+    while (bits.length < capBits) { pushBits(pad[pi++ % 2], 8); }
+
+    var dataBytes = [];
+    for (var i = 0; i < bits.length; i += 8) {
+      var b = 0; for (var j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      dataBytes.push(b);
+    }
+
+    var ecLen = info[1], blocks = [], ecs = [], idx = 0;
+    for (var g = 0; g < 2; g++) {
+      var cnt = g === 0 ? info[2] : info[4], dlen = g === 0 ? info[3] : info[5];
+      for (var b = 0; b < cnt; b++) {
+        var blk = dataBytes.slice(idx, idx + dlen); idx += dlen;
+        blocks.push(blk); ecs.push(rsRem(blk, ecLen));
+      }
+    }
+    var stream = [];
+    var maxD = Math.max(info[3], info[5]);
+    for (var i = 0; i < maxD; i++) for (var b = 0; b < blocks.length; b++) if (i < blocks[b].length) stream.push(blocks[b][i]);
+    for (var i = 0; i < ecLen; i++) for (var b = 0; b < ecs.length; b++) stream.push(ecs[b][i]);
+
+    function makeBase() {
+      var m = Array.from({ length: size }, function () { return new Int8Array(size).fill(-1); });
+      var fn = Array.from({ length: size }, function () { return new Uint8Array(size); });
+      function setFn(r, c, v) { if (r >= 0 && r < size && c >= 0 && c < size) { m[r][c] = v; fn[r][c] = 1; } }
+      function finder(r0, c0) {
+        for (var r = -1; r <= 7; r++) for (var c = -1; c <= 7; c++) {
+          var on = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+          setFn(r0 + r, c0 + c, on ? 1 : 0);
+        }
+      }
+      finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+      var ap = ALIGN[v];
+      for (var i = 0; i < ap.length; i++) for (var j = 0; j < ap.length; j++) {
+        var ar = ap[i], ac = ap[j];
+        if (fn[ar][ac]) continue;
+        for (var r = -2; r <= 2; r++) for (var c = -2; c <= 2; c++)
+          setFn(ar + r, ac + c, (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0)) ? 1 : 0);
+      }
+      for (var i = 8; i < size - 8; i++) { setFn(6, i, i % 2 === 0 ? 1 : 0); setFn(i, 6, i % 2 === 0 ? 1 : 0); }
+      setFn(size - 8, 8, 1);
+      for (var i = 0; i < 9; i++) { if (i !== 6) { fn[8][i] = 1; fn[i][8] = 1; } }
+      for (var i = 0; i < 8; i++) { fn[8][size - 1 - i] = 1; fn[size - 1 - i][8] = 1; }
+      if (v >= 7) {
+        var vBits = (v << 12);
+        var rem = vBits;
+        for (var b = 17; b >= 12; b--) if ((rem >> b) & 1) rem ^= (0x1f25 << (b - 12));
+        var code = vBits | rem;
+        for (var i = 0; i < 18; i++) {
+          var bit = (code >> i) & 1, a = Math.floor(i / 3), b2 = i % 3;
+          setFn(a, size - 11 + b2, bit); setFn(size - 11 + b2, a, bit);
+        }
+      }
+      return { m: m, fn: fn };
+    }
+
+    var base = makeBase(), sBits = [];
+    for (var i = 0; i < stream.length; i++) for (var b = 7; b >= 0; b--) sBits.push((stream[i] >> b) & 1);
+    var coords = [], dir = -1, col = size - 1;
+    while (col > 0) {
+      if (col === 6) col--;
+      for (var step = 0; step < size; step++) {
+        var row = dir === -1 ? size - 1 - step : step;
+        for (var dc = 0; dc < 2; dc++) {
+          var c = col - dc;
+          if (!base.fn[row][c]) coords.push([row, c]);
+        }
+      }
+      col -= 2; dir = -dir;
+    }
+
+    var best = null, bestPen = 1e9;
+    for (var mask = 0; mask < 8; mask++) {
+      var m = base.m.map(function (r) { return r.slice(); });
+      for (var i = 0; i < coords.length; i++) {
+        var r = coords[i][0], c = coords[i][1], bit = i < sBits.length ? sBits[i] : 0;
+        var inv = mask === 0 ? (r + c) % 2 === 0 : mask === 1 ? r % 2 === 0 : mask === 2 ? c % 3 === 0 : mask === 3 ? (r + c) % 3 === 0 : mask === 4 ? (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0 : mask === 5 ? ((r * c) % 2 + (r * c) % 3) === 0 : mask === 6 ? (((r * c) % 2 + (r * c) % 3) % 2) === 0 : (((r + c) % 2 + (r * c) % 3) % 2) === 0;
+        m[r][c] = inv ? bit ^ 1 : bit;
+      }
+      // Level M = 00; format = (0 << 3) | mask
+      var fData = mask, fRem = fData << 10;
+      for (var b = 14; b >= 10; b--) if ((fRem >> b) & 1) fRem ^= (0x537 << (b - 10));
+      var fCode = ((fData << 10) | fRem) ^ 0x5412;
+      for (var i = 0; i < 15; i++) {
+        var bit = (fCode >> i) & 1;
+        if (i < 6) m[8][i] = bit; else if (i < 8) m[8][i + 1] = bit; else m[14 - i][8] = bit;
+        if (i < 8) m[size - 1 - i][8] = bit; else m[8][size - 15 + i] = bit;
+      }
+      var pen = 0;
+      for (var r = 0; r < size; r++) {
+        var run = 1;
+        for (var c = 1; c < size; c++) { if (m[r][c] === m[r][c - 1]) run++; else { if (run >= 5) pen += run - 2; run = 1; } }
+        if (run >= 5) pen += run - 2;
+      }
+      for (var c = 0; c < size; c++) {
+        var run = 1;
+        for (var r = 1; r < size; r++) { if (m[r][c] === m[r - 1][c]) run++; else { if (run >= 5) pen += run - 2; run = 1; } }
+        if (run >= 5) pen += run - 2;
+      }
+      for (var r = 0; r < size - 1; r++) for (var c = 0; c < size - 1; c++)
+        if (m[r][c] === m[r][c + 1] && m[r][c] === m[r + 1][c] && m[r][c] === m[r + 1][c + 1]) pen += 3;
+      if (pen < bestPen) { bestPen = pen; best = m; }
+    }
+    return best;
+  }
+
+  var baseEl = document.getElementById('base');
+  var atEl = document.getElementById('at');
+  var toEl = document.getElementById('to');
+  var targetEl = document.getElementById('targetUrl');
+  var badgeEl = document.getElementById('badge');
+  var testLink = document.getElementById('testLink');
+  var canvas = document.getElementById('qr');
+  var ctx = canvas.getContext('2d');
+
+  baseEl.value = location.origin;
+  var lanBtn = document.getElementById('useLan');
+  fetch('/api/lan-ip').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (d && d.url) {
+      lanBtn.hidden = false;
+      lanBtn.onclick = function () { baseEl.value = d.url; render(); };
+    }
+  }).catch(function () {});
+
+  document.getElementById('useCur').onclick = function () { baseEl.value = location.origin; render(); };
+
+  function render() {
+    var base = (baseEl.value || location.origin).trim().replace(/\/+$/, '');
+    var q = new URLSearchParams();
+    if (atEl.value) q.set('at', atEl.value);
+    if (toEl.value) q.set('to', toEl.value);
+    var url = base + '/intro.html?' + q.toString();
+    targetEl.textContent = url;
+    testLink.href = 'intro.html?' + q.toString();
+    badgeEl.textContent = 'Placed at: ' + atEl.options[atEl.selectedIndex].text;
+
+    var mat = encodeQR(url);
+    var n = mat.length, quiet = 4, total = n + quiet * 2;
+    var scale = Math.floor(320 / total), px = total * scale;
+    canvas.width = px; canvas.height = px;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, px, px);
+    ctx.fillStyle = '#111827';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+      if (mat[r][c]) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+    }
+  }
+
+  document.getElementById('dl').onclick = function () {
+    var a = document.createElement('a');
+    a.download = 'vkit-qr-' + (atEl.value || 'campus') + '.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  };
+
+  baseEl.addEventListener('input', render);
+  atEl.addEventListener('change', render);
+  toEl.addEventListener('change', render);
+  render();
+})();
+</script>
+</body>
+</html>

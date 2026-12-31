@@ -56,11 +56,13 @@
 #splash.intro #enter{width:100%;max-width:320px;height:52px;min-width:0;padding:0 24px;border-radius:14px;font-size:16px;letter-spacing:.02em}
 #splash.intro .foot{margin:0;font-size:12px;color:var(--mut);letter-spacing:.02em}
 .skip-splash #splash{display:none!important}
-/* Luna mascot: floats on every screen and opens the Luna chat */
-#luna-mini{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:45;width:64px;height:64px;padding:0;border:0;background:none;cursor:pointer;animation:lunaFloat 3.2s ease-in-out infinite;filter:drop-shadow(0 12px 16px rgba(237,121,47,.45));text-decoration:none;display:block}
+html:not(.skip-splash) #luna-mini,body[data-screen="luna"] #luna-mini{display:none}
+/* Luna mascot: floats inside the campus app and opens the Luna chat */
+#luna-mini{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:45;width:64px;height:64px;padding:0;border:0;background:none;cursor:pointer;animation:lunaFloat 3.2s ease-in-out infinite;filter:drop-shadow(0 12px 16px rgba(194,78,5,.4));text-decoration:none;display:block}
+@media(min-width:760px){#luna-mini{right:108px;bottom:20px}}
 #luna-mini svg{display:block;width:64px;height:64px;transition:transform .2s ease}
 #luna-mini:hover svg,#luna-mini:focus-visible svg{transform:scale(1.08)}
-#luna-mini:focus-visible{outline:3px solid #ED792F;outline-offset:4px;border-radius:50%}
+#luna-mini:focus-visible{outline:3px solid #c24e05;outline-offset:4px;border-radius:50%}
 #luna-mini .luna-eyes{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
 #luna-mini .luna-tip{animation:tipGlow 1.6s ease-in-out infinite}
 #luna-mini .luna-bubble{position:absolute;right:72px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:6px 12px;border-radius:999px;background:var(--w);border:1px solid var(--line);color:var(--ink);font:600 12px Inter,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s ease}
@@ -76,7 +78,7 @@
      Enter Campus on the intro opens index.html#go, which goes straight into the app. */
   var n=performance.getEntriesByType('navigation')[0];
   var reloaded=!!(n&&n.type==='reload');
-  if(reloaded||location.hash!=='#go'){location.replace('intro.html')}
+  if(reloaded||location.hash!=='#go'){location.replace('intro.html'+location.search)}
   else{document.documentElement.classList.add('skip-splash')}
 })();
 </script>
@@ -137,37 +139,13 @@
 <div id="app">
 <nav id="nav" aria-label="Screens"></nav>
 <main>
- <section class="screen on" id="s-home"><div class="pad">
-   <div class="hero">
-     <div class="hero-top"><div><small id="greet">Welcome</small><h2>Where to today?</h2><p>VKIT campus, Gudimavu, Bengaluru</p></div><img src="assets/logo.jpg" alt=""></div>
-     <div class="stats"><div><b id="st-places">0</b><span>places</span></div><div><b id="st-b">0</b><span>buildings</span></div><div><b id="st-near">-</b><span>nearest walk</span></div></div>
-   </div>
-   <input class="search" id="q" placeholder="Search a department, place or facility" aria-label="Search places">
-   <div id="found" class="grid"></div>
-   <h3 class="sec">Quick actions</h3>
-   <div class="actions">
-     <button data-go="map" style="--ac:#c24e05"><span>🧭</span>Navigate</button>
-     <button id="tour" style="--ac:#0d9488"><span>🚶</span>Campus tour</button>
-     <button data-go="luna" style="--ac:#7c3aed"><span>✨</span>Ask Luna</button>
-     <button data-go="photos" style="--ac:#db2777"><span>📷</span>Photos</button>
-     <button data-go="places" style="--ac:#2563eb"><span>🏛️</span>Departments</button>
-     <button id="saved-go" style="--ac:#16a34a"><span>★</span>Saved</button>
-   </div>
-   <h3 class="sec">Explore by category</h3>
-   <div class="cats" id="homecats"></div>
-   <h3 class="sec">Nearest to you</h3>
-   <div class="near" id="near"></div>
-   <h3 class="sec">Saved places</h3>
-   <div class="chips" id="favs"></div>
- </div></section>
-
- <section class="screen" id="s-map">
+ <section class="screen on" id="s-map">
    <svg id="m2" aria-label="2D campus map"></svg>
    <canvas id="m3" aria-label="3D campus map"></canvas>
    <div class="float" id="plan">
      <select id="from" aria-label="Start"></select><button class="chip" id="swap" aria-label="Swap start and destination">⇅</button>
      <select id="to" aria-label="Destination"></select><span></span>
-     <div class="row"><button class="btn" id="start">Start navigation</button><button class="btn alt" id="sim">Simulate walk</button></div>
+     <div class="row"><button class="btn" id="start">Start navigation</button><button class="btn alt" id="sim">Simulate walk</button><button class="btn alt" id="tour">Campus tour</button></div>
    </div>
    <div class="float" id="turn"><div id="arrow">↑</div><div><b id="inst"></b><span id="sub"></span></div></div>
    <div class="float" id="tools">
@@ -180,7 +158,7 @@
    <div class="float" id="catbar" aria-label="Filter by category"></div>
    <div class="float" id="sheet">
      <div class="stats"><div><b id="dist">Pick a destination</b> <span id="eta"></span></div>
-       <span><button class="chip" id="lst">Steps</button> <button class="chip" id="stop" hidden>End</button></span></div>
+       <span><button class="chip" id="gpsbtn" title="Refresh GPS location">GPS</button> <button class="chip" id="lst">Steps</button> <button class="chip" id="stop" hidden>End</button></span></div>
      <div id="prog"><i></i></div><ol id="steps"></ol><div id="gps">GPS not started. Position shown at the main gate.</div>
    </div>
  </section>
@@ -208,6 +186,9 @@
    <h3 style="margin-top:26px">Fix my GPS position</h3>
    <p style="color:var(--mut)">If your dot is off, start GPS, choose where you are standing, then save the correction.</p>
    <select class="s" id="calat" aria-label="Where you are standing"></select> <button class="btn alt" id="cal">Save correction</button> <button class="btn alt" id="calx">Reset</button>
+   <h3 style="margin-top:26px">Visitor QR Codes</h3>
+   <p style="color:var(--mut)">Generate scannable QR standees for gates and campus blocks so visitors land with their starting location pre-set.</p>
+   <a class="btn" href="qr.html" style="display:inline-block;text-decoration:none">Open QR Code Generator</a>
  </div></section>
 </main>
 </div>
@@ -218,7 +199,7 @@
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="js/maps.js"></script>
+<script src="js/Maps.js"></script>
 <script>
 /* Night mode toggle: remembers the choice on this device */
 (function(){

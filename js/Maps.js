@@ -13,8 +13,8 @@
 
   var box = document.createElement('div');
   box.id = 'gmap';
-  // touch-action:none lets the street map take one-finger drags and pinches on phones
-  box.style.cssText = 'position:absolute;inset:0;display:none;z-index:0;touch-action:none';
+  // Oversized container (-38% inset) so rotating 360° keeps Leaflet tiles filled to every corner without grey gaps
+  box.style.cssText = 'position:absolute;left:-38%;top:-38%;width:176%;height:176%;display:none;z-index:0;touch-action:none';
   host.insertBefore(box, host.firstChild);
 
   // Earth symbol button
@@ -29,6 +29,64 @@
 
   var map = null, route = null, me = null, on = false, navFlown = false;
   window.streetOn = false;
+
+  function applySatRot() {
+    var rad = window.mapRot || 0;
+    box.style.transformOrigin = '50% 50%';
+    box.style.transform = rad ? ('rotate(' + rad + 'rad)') : '';
+    var needle = document.getElementById('needle');
+    if (needle) needle.style.transform = 'rotate(' + rad + 'rad)';
+  }
+
+  // Same horizontal cursor-drag 360-degree rotation axis as 2D and 3D (Orbit toggle, Shift+drag, right-drag, or two-finger twist)
+  var satPtr = new Map();
+  box.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  box.addEventListener('pointerdown', function (e) {
+    if (!on) return;
+    satPtr.set(e.pointerId, [e.clientX, e.clientY]);
+    if (window.cursorRotMode || e.shiftKey || (e.buttons & 2)) {
+      if (map) map.dragging.disable();
+    } else if (map && !(window.mapRot)) {
+      map.dragging.enable();
+    }
+  }, true);
+  box.addEventListener('pointermove', function (e) {
+    if (!on) return;
+    var o = satPtr.get(e.pointerId);
+    if (!o) return;
+    var n = [e.clientX, e.clientY];
+    if (satPtr.size === 2) {
+      var other = null;
+      satPtr.forEach(function (v, k) { if (k !== e.pointerId) other = v; });
+      if (other) {
+        window.mapRot = (window.mapRot || 0) + (Math.atan2(n[1] - other[1], n[0] - other[0]) - Math.atan2(o[1] - other[1], o[0] - other[0]));
+        applySatRot();
+      }
+      satPtr.set(e.pointerId, n);
+      return;
+    }
+    var dx = n[0] - o[0], dy = n[1] - o[1];
+    if (window.cursorRotMode || e.shiftKey || (e.buttons & 2)) {
+      window.mapRot = (window.mapRot || 0) - dx * 0.006;
+      applySatRot();
+      e.stopPropagation();
+    } else if (map && window.mapRot) {
+      map.dragging.disable();
+      var rad = -(window.mapRot || 0), cr = Math.cos(rad), sr = Math.sin(rad);
+      map.panBy([-(dx * cr - dy * sr), -(dx * sr + dy * cr)], { animate: false });
+      follow = false;
+      var meBtn = document.getElementById('me');
+      if (meBtn) meBtn.classList.remove('on');
+    }
+    satPtr.set(e.pointerId, n);
+  }, true);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
+    box.addEventListener(t, function (e) {
+      satPtr.delete(e.pointerId);
+      if (map && !window.cursorRotMode && !(window.mapRot)) map.dragging.enable();
+    }, true);
+  });
+  window.addEventListener('maprotchange', applySatRot);
 
   // Plan pixels -> [latitude, longitude] (inverse of toPlan in app.js)
   function toLatLng(p) {
@@ -96,8 +154,8 @@
       }
       switchBtns.forEach(function (b) {
         var on = b.dataset.mode === m;
-        b.style.background = on ? '#c24e05' : '#ffffff';
-        b.style.color = on ? '#ffffff' : '#333333';
+        b.style.background = on ? '#1f2937' : '#ffffff';
+        b.style.color = on ? '#ffffff' : '#1f2937';
       });
     }
 
@@ -133,15 +191,15 @@
       if (!node) return;
       var ll = toLatLng(node);
       pts.push(ll);
-      L.circleMarker(ll, { radius: 6, color: '#ffffff', weight: 2, fillColor: '#ED792F', fillOpacity: 1 })
+      L.circleMarker(ll, { radius: 6, color: '#ffffff', weight: 2, fillColor: '#c24e05', fillOpacity: 1 })
         .bindTooltip(p.name)
         .addTo(map);
     });
     // Show the campus with the streets around it
-    if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 17 });
+    if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 18 });
 
-    route = L.polyline([], { color: '#ED792F', weight: 6, opacity: 0.95 }).addTo(map);
-    me = L.circleMarker([12.856, 77.455], { radius: 9, color: '#ffffff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1 }).addTo(map);
+    route = L.polyline([], { color: '#c24e05', weight: 6, opacity: 0.95 }).addTo(map);
+    me = L.circleMarker([12.856, 77.455], { radius: 9, color: '#ffffff', weight: 3, fillColor: '#111827', fillOpacity: 1 }).addTo(map);
   }
 
   // The ◎ button: centre the map on you and follow you
@@ -171,6 +229,7 @@
     if (b.id === 'zi') map.zoomIn();
     else if (b.id === 'zo') map.zoomOut();
     else if (b.id === 'me') locate();
+    else if (b.id === 'compassBtn') { window.mapRot = 0; applySatRot(); }
     else return;
     e.stopImmediatePropagation();
   }, true);

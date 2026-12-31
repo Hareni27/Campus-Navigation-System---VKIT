@@ -1,29 +1,37 @@
 /* ---------- Night mode ---------- */
 :root[data-theme="dark"]{
-  --w:#17110d;
-  --ol:#2a1a10;
-  --ink:#f6e9df;
-  --mut:#bfa898;
-  --line:#3b2a1f;
+  --w:#141619;
+  --ol:#23272e;
+  --ink:#f3f4f6;
+  --mut:#9ca3af;
+  --line:#323741;
   --o:#e8702a;
   --od:#c24e05;
   color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --w:#17110d;
-    --ol:#2a1a10;
-    --ink:#f6e9df;
-    --mut:#bfa898;
-    --line:#3b2a1f;
+    --w:#141619;
+    --ol:#23272e;
+    --ink:#f3f4f6;
+    --mut:#9ca3af;
+    --line:#323741;
     --o:#e8702a;
     --od:#c24e05;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"] body{background:var(--w);color:var(--ink)}
-:root[data-theme="dark"] #s-map{background:#1d1510}
-:root[data-theme="dark"] .lbl{stroke:#17110d}
+:root[data-theme="dark"] #s-map{background:#111316}
+:root[data-theme="dark"] .lbl{fill:#f3f4f6;stroke:#111316}
+:root[data-theme="dark"] .bld{stroke:#4b5563}
+:root[data-theme="dark"] .bld:hover,:root[data-theme="dark"] .bld.sel{stroke:#f9fafb}
+:root[data-theme="dark"] #prog{background:#23272e}
+:root[data-theme="dark"] #sheet b{color:#f9fafb}
+:root[data-theme="dark"] #gps{color:#d1d5db}
+:root[data-theme="dark"] #route{stroke:#e5e7eb}
+:root[data-theme="dark"] #dash{stroke:#111827}
+:root[data-theme="dark"] .pulse{fill:#d1d5db}
 :root[data-theme="dark"] #splash.intro{background:linear-gradient(160deg,#17110d 0%,#2a1a10 60%,#3d2414 100%)}
 :root[data-theme="dark"] #splash.intro .lead{color:var(--mut)}
 :root[data-theme="dark"] #splash.intro .eyebrow{color:#ffb27a}
@@ -43,12 +51,12 @@
 /* ---------- Double shadow depth ---------- */
 .grid .card,
 #splash.intro .perks li{
-  box-shadow:0 1px 2px #2a1c1214,0 10px 24px -12px #c24e0566;
+  box-shadow:0 1px 2px #11182714,0 10px 24px -12px #37415144;
 }
 .grid .card{transition:transform .2s ease,box-shadow .2s ease}
-.grid .card:hover{transform:translateY(-3px);box-shadow:0 2px 4px #2a1c1218,0 18px 32px -14px #c24e0380}
-.btn{box-shadow:0 2px 4px #8f360033,0 8px 18px -8px #c24e05aa;transition:transform .12s ease,box-shadow .2s ease}
-.btn:hover{box-shadow:0 3px 6px #8f360040,0 12px 22px -8px #c24e05cc}
+.grid .card:hover{transform:translateY(-3px);box-shadow:0 2px 4px #11182718,0 18px 32px -14px #37415166}
+.btn{box-shadow:0 2px 4px #8f360033,0 8px 18px -8px #c24e0588;transition:transform .12s ease,box-shadow .2s ease}
+.btn:hover{box-shadow:0 3px 6px #8f360040,0 12px 22px -8px #c24e05aa}
 .btn:active{transform:scale(.97)}
 .hero{box-shadow:0 2px 4px #8f360033,0 16px 30px -14px #c24e05b3}
 
